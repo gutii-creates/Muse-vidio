@@ -190,3 +190,116 @@ def girl_side(t, x=370):
                                   fill=(255, 255, 255, int(150*(1-c))))
         L.alpha_composite(b.filter(ImageFilter.GaussianBlur(7*S)))
     return L
+
+def girl_var(t, expr='sedih', pose='diam'):
+    # Varian girl(t) untuk tes ekspresi/kegiatan. Badan, pakaian, palet, dan
+    # proporsi sama persis dengan aslinya; yang berubah hanya wajah dan lengan
+    # (dan kaki untuk pose duduk). girl(t) asli tidak diubah.
+    # expr: sedih | senang | terkejut | mengantuk | netral
+    # pose: diam | lambai | baca | payung | duduk | bola
+    L=layer(); sh=math.sin(t*38)*1.6 if expr=='sedih' else 0; br=math.sin(t*3)*3; x=330+sh
+    sd=layer(); ImageDraw.Draw(sd).ellipse([190*S,1045*S,490*S,1095*S],fill=(50,50,100,110)); L.alpha_composite(sd.filter(ImageFilter.GaussianBlur(8*S)))
+    shape(L,[(x-115,400),(x,330),(x+118,400),(x+128,560),(x+80,620),(x-80,620),(x-126,555)],(52,44,70),(24,20,36))
+    if pose=='duduk':
+        # kaki menjulur ke depan dari bawah rok, sepatu di ujung bawah
+        for a in (-52,52):
+            shape(L,[(x+a-24,880),(x+a+24,880),(x+a+20,990),(x+a-20,990)],(252,214,190),(226,172,160),3,False)
+            shape(L,[(x+a-20,975),(x+a+20,975),(x+a+18,1030),(x+a-18,1030)],(250,250,255),(190,195,225),2,False)
+            shape(L,[(x+a-24,1024),(x+a+22,1024),(x+a+40,1058),(x+a+28,1074),(x+a-28,1070)],(80,66,92),(36,28,48))
+        shape(L,[(x-105,760),(x+105,760),(x+150,905),(x-150,905)],(64,76,126),(34,38,78),3,False)
+    else:
+        for a in (-48,48):
+            shape(L,[(x+a-23,850),(x+a+23,850),(x+a+15,950),(x+a+13,1040),(x+a-13,1040),(x+a-17,945)],(252,214,190),(226,172,160),3,False)
+            shape(L,[(x+a-16,975),(x+a+16,975),(x+a+13,1045),(x+a-13,1045)],(250,250,255),(190,195,225),2,False)
+            shape(L,[(x+a-20,1038),(x+a+17,1038),(x+a+36,1066),(x+a+25,1078),(x+a-23,1075)],(80,66,92),(36,28,48))
+        shape(L,[(x-88,770),(x+88,770),(x+128,885),(x-128,885)],(64,76,126),(34,38,78),3,False)
+    d=ImageDraw.Draw(L)
+    for i in range(-4,5): d.line(k([(x+i*19,775),(x+i*28,882)]),fill=(26,28,60,255),width=4*S)
+    d.line(k([(x-112,842),(x+112,842)]),fill=(170,60,88,255),width=6*S)
+    shape(L,[(x-70,568+br),(x,552+br),(x+70,568+br),(x+100,660),(x+92,785),(x-92,785),(x-100,660)],(240,178,60),(190,112,32))
+    d=ImageDraw.Draw(L)
+    for y in (650,700,750): d.arc([(x-95)*S,(y-20)*S,(x+95)*S,(y+14)*S],20,160,fill=(150,86,26,255),width=3*S)
+    d.line(k([(x,575),(x,783)]),fill=(235,240,245,255),width=4*S)
+    def lengan(s,pts):
+        shape(L,pts,(248,190,72),(196,118,34))
+    def sarung_tangan(cx,cy,rx=30,ry=24):
+        shape(L,ell(cx,cy,rx,ry),(86,110,190),(48,62,130))
+    if pose=='lambai':
+        lengan(-1,[(x-66,590),(x-112,635),(x-112,718),(x-30,712),(x-14,674),(x-70,668),(x-56,630)])
+        sarung_tangan(x-14,707)
+        # lengan kanan terangkat melambai
+        wv=math.sin(t*6)*14
+        lengan(1,[(x+62,596),(x+128,520),(x+168+wv,420),(x+126+wv,392),(x+84,478),(x+52,540)])
+        sarung_tangan(x+150+wv,402,30,34)
+    elif pose=='baca':
+        for s in (-1,1):
+            lengan(s,[(x+s*66,590),(x+s*116,648),(x+s*96,742),(x+s*36,736),(x+s*52,664),(x+s*56,630)])
+            sarung_tangan(x+s*66,742,28,22)
+    elif pose=='payung':
+        lengan(-1,[(x-66,590),(x-112,635),(x-112,718),(x-30,712),(x-14,674),(x-70,668),(x-56,630)])
+        sarung_tangan(x-14,707)
+        lengan(1,[(x+62,596),(x+122,560),(x+138,468),(x+96,448),(x+66,520),(x+52,560)])
+        sarung_tangan(x+118,458,28,30)
+    elif pose=='bola':
+        for s in (-1,1):
+            lengan(s,[(x+s*66,590),(x+s*118,656),(x+s*92,762),(x+s*34,750),(x+s*50,668),(x+s*56,630)])
+            sarung_tangan(x+s*62,758,28,22)
+    elif pose=='duduk':
+        for s in (-1,1):
+            lengan(s,[(x+s*66,590),(x+s*114,652),(x+s*82,742),(x+s*30,730),(x+s*50,662),(x+s*56,630)])
+            sarung_tangan(x+s*56,738,27,21)
+    else:
+        for s in (-1,1):
+            lengan(s,[(x+s*66,590),(x+s*112,635),(x+s*112,718),(x+s*30,712),(x+s*14,674),(x+s*70,668),(x+s*56,630)])
+            sarung_tangan(x+s*14,694-s*13)
+    hy=br
+    shape(L,[(x-92,390+hy),(x-60,338+hy),(x+60,338+hy),(x+94,400+hy),(x+84,490+hy),(x+40,545+hy),(x,558+hy),(x-42,545+hy),(x-86,488+hy)],(255,222,200),(238,184,168))
+    shape(L,[(x-105,430+hy),(x-92,330+hy),(x,300+hy),(x+94,330+hy),(x+106,430+hy),(x+72,392+hy),(x+30,398+hy),(x-6,376+hy),(x-40,398+hy),(x-76,392+hy)],(60,50,78),(28,22,40))
+    blush=layer(); bd=ImageDraw.Draw(blush)
+    for s in (-1,1): bd.ellipse([(x+s*55-24)*S,(478+hy)*S,(x+s*55+24)*S,(504+hy)*S],fill=(238,90,110,130))
+    bd.ellipse([(x-10)*S,(478+hy)*S,(x+10)*S,(492+hy)*S],fill=(238,90,110,110)); L.alpha_composite(blush.filter(ImageFilter.GaussianBlur(5*S)))
+    d=ImageDraw.Draw(L)
+    for s in (-1,1):
+        ex,ey=x+s*40,452+hy
+        if expr=='senang':
+            d.line(k([(ex-s*20,ey-34),(ex+s*16,ey-40)]),fill=O,width=5*S)
+            d.arc([(ex-20)*S,(ey-16)*S,(ex+20)*S,(ey+18)*S],180,360,fill=O,width=6*S)
+        elif expr=='terkejut':
+            d.line(k([(ex-s*20,ey-52),(ex+s*16,ey-56)]),fill=O,width=5*S)
+            shape(L,ell(ex,ey,21,22),(255,255,255),(225,228,240),2); d=ImageDraw.Draw(L)
+            d.ellipse([(ex-6)*S,(ey-8)*S,(ex+6)*S,(ey+8)*S],fill=(92,52,46,255))
+            d.ellipse([(ex-4)*S,(ey-6)*S,(ex)*S,(ey-2)*S],fill='white')
+        elif expr=='mengantuk':
+            d.line(k([(ex-s*20,ey-30),(ex+s*16,ey-24)]),fill=O,width=5*S)
+            d.arc([(ex-19)*S,(ey-14)*S,(ex+19)*S,(ey+10)*S],0,180,fill=O,width=6*S)
+            d.line(k([(ex-19,ey+2),(ex+19,ey+2)]),fill=O,width=4*S)
+        else:
+            if expr=='sedih':
+                d.line(k([(ex-s*22,ey-38),(ex+s*18,ey-28)]),fill=O,width=5*S)
+            else:
+                d.line(k([(ex-s*20,ey-36),(ex+s*16,ey-36)]),fill=O,width=5*S)
+            shape(L,ell(ex,ey,19,15),(255,255,255),(225,228,240),2); d=ImageDraw.Draw(L)
+            d.ellipse([(ex-10)*S,(ey-13)*S,(ex+10)*S,(ey+13)*S],fill=(92,52,46,255)); d.ellipse([(ex-6)*S,(ey-9)*S,(ex)*S,(ey-3)*S],fill='white')
+            d.line(k([(ex-20,ey-10),(ex,ey-17),(ex+21,ey-9)]),fill=O,width=5*S)
+    d.line(k([(x-2,470+hy),(x+5,484+hy)]),fill=(180,110,110,255),width=3*S)
+    if expr=='senang':
+        d.pieslice([(x-26)*S,(500+hy)*S,(x+26)*S,(548+hy)*S],0,180,fill=(150,60,70,255),outline=O,width=3*S)
+        d.pieslice([(x-16)*S,(522+hy)*S,(x+16)*S,(548+hy)*S],0,180,fill=(238,120,130,255))
+    elif expr=='terkejut':
+        d.ellipse([(x-14)*S,(508+hy)*S,(x+14)*S,(544+hy)*S],fill=(150,60,70,255),outline=O,width=3*S)
+    elif expr=='mengantuk':
+        d.ellipse([(x-16)*S,(510+hy)*S,(x+16)*S,(542+hy)*S],fill=(170,90,95,255),outline=O,width=3*S)
+    elif expr=='netral':
+        d.arc([(x-20)*S,(498+hy)*S,(x+20)*S,(536+hy)*S],15,165,fill=(140,58,70,255),width=4*S)
+    else:
+        d.line(k(smooth([(x-18,522+hy),(x,515+hy),(x+18,522+hy),(x,517+hy)])),fill=(140,58,70,255),width=3*S)
+    shape(L,[(x-108,392+hy),(x-92,318+hy),(x-40,282+hy),(x+40,282+hy),(x+92,318+hy),(x+108,392+hy),(x,366+hy)],(70,150,100),(34,92,70))
+    shape(L,ell(x,276+hy,30,28),(245,240,225),(205,195,180))
+    shape(L,[(x-74,540+br),(x,562+br),(x+74,540+br),(x+78,582+br),(x,606+br),(x-78,582+br)],(70,150,100),(34,92,70))
+    if expr in ('sedih','mengantuk'):
+        c=t%1.6
+        if c<1:
+            b=layer(); r=14+c*40
+            ImageDraw.Draw(b).ellipse([(x+40+c*90-r)*S,(525-c*30-r*.7)*S,(x+40+c*90+r)*S,(525-c*30+r*.7)*S],fill=(255,255,255,int(150*(1-c))))
+            L.alpha_composite(b.filter(ImageFilter.GaussianBlur(7*S)))
+    return L
