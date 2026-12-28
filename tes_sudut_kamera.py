@@ -16,15 +16,54 @@ def quad_pt(q,u,v):  # q = [kiri-atas, kanan-atas, kanan-bawah, kiri-bawah]
 def subquad(q,u0,u1,v0,v1):
     return [quad_pt(q,u0,v0),quad_pt(q,u1,v0),quad_pt(q,u1,v1),quad_pt(q,u0,v1)]
 def tekstur_bata(L,q,baris=9,kolom=6,warna=(0,0,0,46)):
-    for i in range(1,baris):
-        v=i/baris; ln(L,[quad_pt(q,0,v),quad_pt(q,1,v)],warna,2)
+    # bata digambar satu per satu dengan variasi warna, mengikuti perspektif dinding
+    rng=random.Random(int(q[0][0]*7+q[0][1]*13))
     for j in range(baris):
         off=0.5/kolom if j%2 else 0
-        for i in range(kolom+1):
-            u=(i+off)/kolom
-            if u<1: ln(L,[quad_pt(q,u,j/baris),quad_pt(q,u,(j+1)/baris)],warna,2)
+        for i in range(-1,kolom+1):
+            u0=(i+off)/kolom; u1=u0+1/kolom
+            if u1<=0 or u0>=1: continue
+            u0c,u1c=max(0,u0),min(1,u1)
+            b=subquad(q,u0c+.004,u1c-.004,j/baris+.006,(j+1)/baris-.006)
+            geser=rng.randint(-16,16)
+            poly(L,b,(168+geser,104+geser//2,92+geser//3),(140+geser,82+geser//2,74+geser//3),1)
+            ln(L,[b[0],b[1]],(255,235,220,70),2)   # highlight tepi atas bata
+def tekstur_papan(L,q,baris=10,dasar=(238,204,164)):
+    # dinding papan horizontal: tiap papan beda terang, ada serat dan paku
+    rng=random.Random(int(q[0][0]*11+q[0][1]*5))
+    for j in range(baris):
+        papan=subquad(q,0,1,j/baris,(j+1)/baris)
+        geser=rng.randint(-13,13)
+        poly(L,papan,tuple(min(255,c+geser) for c in dasar),
+             tuple(max(0,c+geser-34) for c in dasar),1)
+        for _ in range(3):
+            v=rng.uniform(.25,.75)
+            ln(L,[quad_pt(papan,.04,v),quad_pt(papan,.96,v)],(160,118,84,80),1.5)
+        for u in (.06,.94):
+            x,y=quad_pt(papan,u,.5)
+            ImageDraw.Draw(L).ellipse([(x-3)*S,(y-3)*S,(x+3)*S,(y+3)*S],fill=(110,80,60,200))
+def bayangan_bawah_atap(L,q,tebal=.07):
+    # gradasi bayangan di bawah lis atap
+    for i in range(5):
+        v0=i*tebal/5; v1=(i+1)*tebal/5
+        ln(L,[quad_pt(q,0,v1),quad_pt(q,1,v1)],(50,34,44,110-i*18),7)
+def tekstur_genteng(L,q,baris=6,kolom=9):
+    rng=random.Random(int(q[0][0]*3+q[1][1]*7))
+    for j in range(baris):
+        for i in range(kolom):
+            u0,u1=i/kolom,(i+1)/kolom
+            g=subquad(q,u0+.006,u1-.006,j/baris+.01,(j+1)/baris-.01)
+            geser=rng.randint(-14,14)
+            poly(L,g,(164+geser,98+geser//2,94+geser//3),(122+geser,68+geser//2,70+geser//3),1)
+            ln(L,[g[3],g[2]],(80,44,50,170),2)
 def jendela_persp(L,q,hangat=True,gorden=True,embun=True):
+    if hangat:  # cahaya hangat tumpah ke dinding sekitar jendela
+        gx,gy=quad_pt(q,.5,.5); r=max(46,abs(q[1][0]-q[0][0])*.85)
+        glow=layer(); ImageDraw.Draw(glow).ellipse([(gx-r)*S,(gy-r)*S,(gx+r)*S,(gy+r)*S],fill=(255,204,110,64))
+        L.alpha_composite(glow.filter(ImageFilter.GaussianBlur(18*S)))
+    poly(L,subquad(q,-.045,1.045,-.04,1.04),(122,94,100),(78,58,72),3)  # bingkai luar
     poly(L,q,(96,74,84),(58,44,62),3)
+    ln(L,[quad_pt(q,0,0),quad_pt(q,1,0)],(255,240,225,120),3)
     inner=subquad(q,.10,.90,.09,.91)
     if hangat: poly(L,inner,(255,224,150),(240,158,88),2)
     else: poly(L,inner,(196,214,238),(140,164,205),2)
@@ -115,7 +154,7 @@ def bg_jalan_kota():
            ([(472,312),(430,356),(430,706),(472,796)],(160,150,120),(112,104,84),'')]
     for sisi in (kiri,kanan):
         for q,c1,c2,nama in sisi:
-            poly(L,q,c1,c2,3); tekstur_bata(L,q,10,5)
+            poly(L,q,c1,c2,3); tekstur_bata(L,q,12,6); bayangan_bawah_atap(L,q,.05)
             # atap + salju + cerobong
             atap=[(q[0][0]-8,q[0][1]+6),((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2-58),(q[1][0]+8,q[1][1]+6),
                   (q[1][0],q[1][1]+26),(q[0][0],q[0][1]+26)]
@@ -177,6 +216,8 @@ def bg_sekolah():
     atap_d=[(38,306),(452,150),(452,214),(58,300)]
     atap_s=[(452,150),(668,300),(648,292),(452,214)]
     poly(L,atap_s,(128,76,82),(92,52,62),3); poly(L,atap_d,(156,92,96),(108,62,72),3)
+    tekstur_genteng(L,atap_d,5,11); tekstur_genteng(L,atap_s,5,6)
+    bayangan_bawah_atap(L,depan,.05); bayangan_bawah_atap(L,samping,.05)
     for i in range(1,7):
         ln(L,[lerp(atap_d[0],atap_d[1],i/7),lerp(atap_d[3],atap_d[2],i/7)],(96,54,64,160),3)
     atap_salju(L,[(44,300),(452,146),(452,182),(70,306)],12)
@@ -235,9 +276,7 @@ def bg_kafe():
     poly(L,kiri,(232,196,164),(196,152,124),3)
     poly(L,kanan,(216,172,142),(176,130,106),3)
     # garis papan dinding mengikuti perspektif
-    for q in (kiri,kanan):
-        for i in range(1,8):
-            v=i/8; ln(L,[quad_pt(q,0,v),quad_pt(q,1,v)],(150,108,84,90),2)
+    tekstur_papan(L,kiri,9,(234,198,166)); tekstur_papan(L,kanan,9,(218,174,144))
     ln(L,[sudut,(330,880)],(120,84,66,255),5)
     # lantai papan perspektif
     lantai=[(-20,980),(330,880),(740,960),(740,1280),(-20,1280)]
@@ -334,14 +373,14 @@ def bg_rumah():
     kanan=[(430,338),(668,430),(668,936),(430,900)]
     poly(L,kanan,(226,188,150),(188,146,114),3)
     poly(L,kiri,(244,210,170),(202,164,130),3)
-    for q in (kiri,kanan):  # garis papan horizontal perspektif
-        for i in range(1,10):
-            v=i/10; ln(L,[quad_pt(q,0,v),quad_pt(q,1,v)],(170,132,100,110),2)
+    tekstur_papan(L,kiri,11,(246,212,172)); tekstur_papan(L,kanan,11,(228,190,152))
+    bayangan_bawah_atap(L,kiri); bayangan_bawah_atap(L,kanan)
     ln(L,[(430,338),(430,900)],(150,112,84,255),6)
     # atap dua bidang, genteng, salju tebal di bubungan
     atap_k=[(46,442),(430,238),(430,338),(74,430)]
     atap_r=[(430,238),(696,442),(668,430),(430,338)]
     poly(L,atap_r,(142,84,84),(102,58,64),3); poly(L,atap_k,(170,102,98),(122,70,74),3)
+    tekstur_genteng(L,atap_k,6,10); tekstur_genteng(L,atap_r,6,7)
     for i in range(1,8):
         ln(L,[lerp(atap_k[0],atap_k[1],i/8),lerp(atap_k[3],atap_k[2],i/8)],(110,62,68,170),3)
         ln(L,[lerp(atap_r[0],atap_r[1],i/8),lerp(atap_r[3],atap_r[2],i/8)],(96,52,58,170),3)
