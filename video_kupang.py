@@ -69,10 +69,12 @@ def lamp(d, x, y=980, h=430, glow=True):
     d.line([(x, y-h), (x+52, y-h-26)], fill=O, width=9)
     d.ellipse([x+34, y-h-46, x+76, y-h-6], fill=(255, 220, 130, 255), outline=O, width=4)
     return None
-def road(d, y=980):
+def road(d, y=980, off=0):
+    # off = geseran marka jalan; saat karakter/kendaraan bergerak ke kanan,
+    # marka harus bergerak ke kiri (off bertambah) supaya tidak jalan mundur.
     d.rectangle([0, y, W, 1160], fill=(58, 60, 78, 255))
     d.rectangle([0, y, W, y+14], fill=(120, 124, 150, 255))
-    for x in range(-40, W, 130):
+    for x in range(-130 - int(off) % 130, W, 130):
         d.rectangle([x, y+82, x+70, y+96], fill=(245, 220, 130, 255))
     d.rectangle([0, 1160, W, H], fill=(44, 66, 58, 255))
 def house(d, x, y, w, h, wall, roof, lit=True):
@@ -186,16 +188,20 @@ def sign_board(d, x, y, w, lines, bg=(252, 248, 235, 255), fg=O, n=34):
     return h
 
 _cache = {}
-def char(kind, t, expr='netral', pose='diam'):
+def char(kind, t, expr='netral', pose='diam', flip=False):
+    # girl_side bawaan menghadap KIRI; flip=True membaliknya (mirror)
+    # untuk berjalan/bergerak ke KANAN supaya wajah searah gerak.
     # cache per 1/8 detik fase supaya render cepat, gerakan tetap hidup
     q = round((t % 2.4) * 8) / 8
-    key = (kind, q, expr, pose)
+    key = (kind, q, expr, pose, flip)
     if key not in _cache:
         if kind == 'side': img = girl_side(q + 0.001)
         elif kind == 'sit': img = girl_sit(q + 0.001, x=300)
         elif kind == 'girl': img = girl(q + 0.001)
         else: img = girl_var(q + 0.001, expr=expr, pose=pose)
-        _cache[key] = img.crop(img.getbbox())
+        img = img.crop(img.getbbox())
+        if flip: img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        _cache[key] = img
     return _cache[key]
 def place(base, img, cx, feet, height):
     w = int(img.width * height / img.height)
@@ -212,9 +218,9 @@ def scene(idx, t, lt):
         im = sky((34, 40, 84), (96, 84, 120)); d = ImageDraw.Draw(im, 'RGBA')
         stars(d); moon(d, 108, 140, 40); school(d)
         clock(d, 360, 268, 62, 5, 0)
-        road(d)
+        road(d, off=lt*55)
         x = 150 + min(1, lt/5.5) * 300
-        place(im, char('side', t), x, 1152, 430)
+        place(im, char('side', t, flip=True), x, 1152, 430)
         tree(d, 652, 980, .8)
     elif idx == 1:
         im = sky((52, 48, 92), (86, 72, 110)); d = ImageDraw.Draw(im, 'RGBA')
@@ -255,9 +261,9 @@ def scene(idx, t, lt):
         house(d, 420, 540, 264, 440, (158, 122, 106, 255), (100, 64, 68, 255))
         tree(d, 96, 980, .85)
         im.alpha_composite(lamp(d, 300)); lamp(d, 300)
-        road(d)
+        road(d, off=lt*108)
         x = 120 + min(1, lt/2.4) * 260
-        place(im, char('side', t), x, 1152, 470)
+        place(im, char('side', t, flip=True), x, 1152, 470)
         sign_board(d, 520, 700, 176, ["ANGKOT"], n=30)
     elif idx == 4:
         im = sky((38, 44, 90), (104, 88, 122)); d = ImageDraw.Draw(im, 'RGBA')
@@ -283,18 +289,18 @@ def scene(idx, t, lt):
         road(d)
         for x in range(-int(off) % 130, W, 130):
             d.rectangle([x, 1062, x+70, 1076], fill=(245, 220, 130, 255))
-        beam = motorbike(d, 130, 1052)
+        beam = motorbike(d, 170, 1052)
         im.alpha_composite(beam); d = ImageDraw.Draw(im, 'RGBA')
-        motorbike(d, 130, 1052)
-        mother(d, 392, 934)
-        place(im, char('var', t, 'mengantuk'), 268, 1010, 330)
+        motorbike(d, 170, 1052)
+        place(im, char('sit', t), 188, 1028, 372)
+        mother(d, 302, 934)
         text(d, (360, 300), "jalan sepi…", 42, stroke=2)
     elif idx == 6:
         im = Image.new('RGBA', (W, H), (240, 228, 204, 255)); d = ImageDraw.Draw(im, 'RGBA')
         classroom(d)
-        desk(d, 40, 900, 280); desk(d, 400, 900, 280)
-        place(im, char('sit', t), 360, 1160, 520)
-        desk(d, 196, 1010, 330)
+        desk(d, 24, 884, 250)
+        place(im, char('sit', t), 300, 1160, 520)
+        desk(d, 368, 1006, 320)
     elif idx == 7:
         im = Image.new('RGBA', (W, H), (240, 228, 204, 255)); d = ImageDraw.Draw(im, 'RGBA')
         classroom(d, board="PELAJARAN DIMULAI")
