@@ -1,0 +1,37 @@
+name: Render video adegan salju
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "adegan_salju.py"
+      - ".github/workflows/render-video.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang ffmpeg dan font DejaVu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu
+
+      - name: Pasang pillow dan numpy
+        run: pip install pillow numpy
+
+      - name: Jalankan script
+        run: python adegan_salju.py
+
+      - name: Unggah MP4 sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contoh-adegan-salju
+          path: contoh-adegan-salju.mp4
