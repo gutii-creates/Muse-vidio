@@ -70,3 +70,123 @@ def girl(t):
         ImageDraw.Draw(b).ellipse([(x+40+c*90-r)*S,(525-c*30-r*.7)*S,(x+40+c*90+r)*S,(525-c*30+r*.7)*S],fill=(255,255,255,int(150*(1-c))))
         L.alpha_composite(b.filter(ImageFilter.GaussianBlur(7*S)))
     return L
+def girl_side(t, x=370):
+    # Tampak samping menghadap KIRI, pose berjalan. Proporsi dan palet sama
+    # dengan girl(t): jaket kuning, topi+syal hijau, rok biru, sepatu sama.
+    # t = fase langkah (detik); ayunan kaki/lengan mengikuti sin(t*2pi/0.8).
+    L = layer()
+    ph = math.sin(t * 2 * math.pi / 0.8)          # -1..1 fase langkah
+    bob = -abs(math.cos(t * 2 * math.pi / 0.8)) * 6
+    br = math.sin(t * 3) * 2
+    def seg(p1, p2, w1, w2, c1, c2, line=3):
+        dx, dy = p2[0]-p1[0], p2[1]-p1[1]
+        ln = max(1.0, math.hypot(dx, dy)); ux, uy = -dy/ln, dx/ln
+        pts = [(p1[0]+ux*w1/2, p1[1]+uy*w1/2), (p2[0]+ux*w2/2, p2[1]+uy*w2/2),
+               (p2[0]-ux*w2/2, p2[1]-uy*w2/2), (p1[0]-ux*w1/2, p1[1]-uy*w1/2)]
+        shape(L, pts, c1, c2, line, False)
+    # bayangan tanah
+    sd = layer(); ImageDraw.Draw(sd).ellipse([150*S, 1050*S, 590*S, 1100*S], fill=(50, 50, 100, 110))
+    L.alpha_composite(sd.filter(ImageFilter.GaussianBlur(8*S)))
+    hip = (x+5, 845+bob)
+    # rambut belakang mengalir ke kanan (berlawanan arah jalan)
+    shape(L, [(x-40, 360+bob), (x+55, 330+bob), (x+105, 420+bob), (x+118, 560+bob),
+              (x+70, 625+bob), (x+20, 590+bob), (x+30, 470+bob), (x-20, 430+bob)],
+          (52, 44, 70), (24, 20, 36))
+    # lengan jauh (berayun ke depan/kiri saat kaki dekat melangkah)
+    sh_far = (x+28, 605+bob)
+    el_far = (x+28-55*ph, 695+bob)
+    ha_far = (x+28-105*ph, 775+bob)
+    seg(sh_far, el_far, 62, 52, (222, 158, 48), (176, 100, 28))
+    seg(el_far, ha_far, 52, 44, (222, 158, 48), (176, 100, 28))
+    shape(L, ell(ha_far[0], ha_far[1]+8, 27, 23), (70, 94, 170), (40, 52, 112))
+    # kaki jauh: melangkah ke belakang (kanan), ujung kaki menyentuh tanah
+    kn_far = (x+5+78*ph, 950+bob)
+    an_far = (x+5+138*ph, 1032)
+    seg(hip, kn_far, 58, 46, (240, 198, 176), (214, 160, 148))
+    seg(kn_far, an_far, 46, 36, (252, 214, 190), (226, 172, 160))
+    seg((kn_far[0]+(an_far[0]-kn_far[0])*0.55, kn_far[1]+(an_far[1]-kn_far[1])*0.55),
+        an_far, 42, 36, (250, 250, 255), (190, 195, 225), 2)
+    # sepatu kaki jauh, tumit terangkat, ujung menghadap kiri
+    fx, fy = an_far
+    shape(L, [(fx-8, fy-6), (fx+22, fy-14), (fx+30, fy+16), (fx-34, fy+34), (fx-52, fy+22)],
+          (72, 58, 84), (32, 25, 44))
+    # kaki dekat: melangkah ke depan (kiri), tumit menyentuh tanah
+    kn_near = (x-5-82*ph, 945+bob)
+    an_near = (x-5-140*ph, 1042)
+    seg((x-5, 845+bob), kn_near, 62, 48, (252, 214, 190), (226, 172, 160))
+    seg(kn_near, an_near, 48, 38, (252, 214, 190), (226, 172, 160))
+    seg((kn_near[0]+(an_near[0]-kn_near[0])*0.55, kn_near[1]+(an_near[1]-kn_near[1])*0.55),
+        an_near, 44, 38, (250, 250, 255), (190, 195, 225), 2)
+    fx, fy = an_near
+    shape(L, [(fx+16, fy-8), (fx+20, fy+22), (fx-48, fy+30), (fx-64, fy+16), (fx-30, fy-2)],
+          (80, 66, 92), (36, 28, 48))
+    # rok biru berayun mengikuti langkah
+    sway = 14*ph
+    shape(L, [(x-58, 768+bob), (x+62, 768+bob), (x+92+sway, 888+bob), (x-104+sway, 888+bob)],
+          (64, 76, 126), (34, 38, 78), 3, False)
+    d = ImageDraw.Draw(L)
+    for i in range(-2, 3):
+        d.line(k([(x+i*26, 776+bob), (x+i*34+sway, 884+bob)]), fill=(26, 28, 60, 255), width=4*S)
+    d.line(k([(x-92+sway, 844+bob), (x+84+sway, 844+bob)]), fill=(170, 60, 88, 255), width=6*S)
+    # jaket kuning, condong sedikit ke kiri
+    shape(L, [(x-62, 575+bob+br), (x+8, 552+bob+br), (x+66, 600+bob), (x+62, 788+bob),
+              (x-52, 790+bob), (x-78, 668+bob)], (240, 178, 60), (190, 112, 32))
+    d = ImageDraw.Draw(L)
+    for yy in (652, 702, 750):
+        d.arc([(x-78)*S, (yy-22+bob)*S, (x+66)*S, (yy+14+bob)*S], 15, 165,
+              fill=(150, 86, 26, 255), width=3*S)
+    d.line(k([(x-40, 578+bob), (x-46, 786+bob)]), fill=(235, 240, 245, 255), width=4*S)
+    # lengan dekat berayun ke belakang (kanan), berlawanan kaki dekat
+    sh_near = (x-18, 600+bob)
+    el_near = (x-18+58*ph, 692+bob)
+    ha_near = (x-18+108*ph, 772+bob)
+    seg(sh_near, el_near, 66, 54, (248, 190, 72), (196, 118, 34))
+    seg(el_near, ha_near, 54, 46, (248, 190, 72), (196, 118, 34))
+    shape(L, ell(ha_near[0], ha_near[1]+8, 29, 24), (86, 110, 190), (48, 62, 130))
+    # kepala profil menghadap kiri
+    hy = bob + br
+    shape(L, [(x-72, 392+hy), (x-88, 452+hy), (x-104, 478+hy), (x-88, 492+hy),
+              (x-92, 512+hy), (x-78, 540+hy), (x-38, 560+hy), (x+18, 552+hy),
+              (x+52, 500+hy), (x+58, 420+hy), (x+30, 356+hy), (x-30, 344+hy)],
+          (255, 222, 200), (238, 184, 168))
+    # poni dan rambut sisi
+    shape(L, [(x-84, 428+hy), (x-70, 346+hy), (x+10, 318+hy), (x+62, 356+hy),
+              (x+66, 448+hy), (x+34, 404+hy), (x-6, 410+hy), (x-44, 396+hy), (x-70, 404+hy)],
+          (60, 50, 78), (28, 22, 40))
+    # blush pipi
+    blush = layer(); bd = ImageDraw.Draw(blush)
+    bd.ellipse([(x-72)*S, (478+hy)*S, (x-24)*S, (504+hy)*S], fill=(238, 90, 110, 130))
+    L.alpha_composite(blush.filter(ImageFilter.GaussianBlur(5*S)))
+    # satu mata menatap kiri, alis sedih
+    d = ImageDraw.Draw(L); shut = (t % 2.6) < 0.13
+    ex, ey = x-52, 452+hy
+    d.line(k([(ex-20, ey-40), (ex+18, ey-30)]), fill=O, width=5*S)
+    if shut:
+        d.arc([(ex-17)*S, (ey-12)*S, (ex+17)*S, (ey+8)*S], 0, 180, fill=O, width=5*S)
+    else:
+        shape(L, ell(ex, ey, 17, 15), (255, 255, 255), (225, 228, 240), 2)
+        d = ImageDraw.Draw(L)
+        d.ellipse([(ex-13)*S, (ey-13)*S, (ex+3)*S, (ey+13)*S], fill=(92, 52, 46, 255))
+        d.ellipse([(ex-11)*S, (ey-9)*S, (ex-5)*S, (ey-3)*S], fill='white')
+        d.line(k([(ex-18, ey-10), (ex, ey-17), (ex+19, ey-9)]), fill=O, width=5*S)
+    d.line(k(smooth([(x-88, 524+hy), (x-72, 518+hy), (x-58, 524+hy), (x-72, 520+hy)])),
+           fill=(140, 58, 70, 255), width=3*S)
+    # topi hijau + pom-pom
+    shape(L, [(x-92, 394+hy), (x-74, 320+hy), (x-16, 284+hy), (x+46, 292+hy),
+              (x+78, 344+hy), (x+82, 400+hy), (x, 372+hy), (x-58, 378+hy)],
+          (70, 150, 100), (34, 92, 70))
+    shape(L, ell(x+6, 276+hy, 30, 28), (245, 240, 225), (205, 195, 180))
+    # syal hijau, ujungnya berkibar ke belakang
+    shape(L, [(x-58, 542+bob), (x+8, 560+bob), (x+62, 540+bob), (x+66, 584+bob),
+              (x, 606+bob), (x-60, 584+bob)], (70, 150, 100), (34, 92, 70))
+    shape(L, [(x+40, 570+bob), (x+128, 548+bob-10*ph), (x+150, 592+bob-10*ph),
+              (x+58, 616+bob)], (70, 150, 100), (34, 92, 70))
+    # napas berasap ke arah kiri
+    c = t % 1.6
+    if c < 1:
+        b = layer(); r = 13 + c*38
+        cx, cy = x-112-c*85, 522+hy-c*26
+        ImageDraw.Draw(b).ellipse([(cx-r)*S, (cy-r*.7)*S, (cx+r)*S, (cy+r*.7)*S],
+                                  fill=(255, 255, 255, int(150*(1-c))))
+        L.alpha_composite(b.filter(ImageFilter.GaussianBlur(7*S)))
+    return L
