@@ -5,6 +5,9 @@ on:
   push:
     paths:
       - "adegan_salju.py"
+      - "karakter.py"
+      - "frame_adegan.py"
+      - "video_tiga_adegan.py"
       - ".github/workflows/render-video.yml"
 
 jobs:
@@ -27,11 +30,20 @@ jobs:
       - name: Pasang pillow dan numpy
         run: pip install pillow numpy
 
-      - name: Jalankan script
+      - name: Jalankan script adegan salju
         run: python adegan_salju.py
 
-      - name: Unggah MP4 sebagai artifact
+      - name: Jalankan script video tiga adegan
+        run: python video_tiga_adegan.py
+
+      - name: Unggah MP4 adegan salju sebagai artifact
         uses: actions/upload-artifact@v4
         with:
           name: contoh-adegan-salju
           path: contoh-adegan-salju.mp4
+
+      - name: Unggah MP4 video tiga adegan sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-tiga-adegan
+          path: video-tiga-adegan.mp4
