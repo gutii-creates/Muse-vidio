@@ -9,8 +9,6 @@ on:
       - "frame_adegan.py"
       - "video_tiga_adegan.py"
       - "video_jalan_kiri.py"
-      - "kegiatan_iggy.py"
-      - "video_iggy.py"
       - "tes_sudut_kamera.py"
       - ".github/workflows/render-video.yml"
 
@@ -42,15 +40,6 @@ jobs:
 
       - name: Jalankan script video jalan kiri
         run: python video_jalan_kiri.py
-
-      - name: Jalankan script video Iggy
-        run: python video_iggy.py
-
-      - name: Unggah MP4 video Iggy sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-iggy
-          path: video-iggy.mp4
 
       - name: Unggah MP4 adegan salju sebagai artifact
         uses: actions/upload-artifact@v4
