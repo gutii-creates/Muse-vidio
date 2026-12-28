@@ -44,7 +44,7 @@ def girl(t):
     for s in (-1,1):
         shape(L,[(x+s*66,590),(x+s*112,635),(x+s*112,718),(x+s*30,712),(x+s*14,674),(x+s*70,668),(x+s*56,630)],(248,190,72),(196,118,34))
         shape(L,ell(x+s*14,694-s*13,30,24),(86,110,190),(48,62,130))
-    hy=br
+    hy=br+(18 if expr=='mengantuk' else 0)
     shape(L,[(x-92,390+hy),(x-60,338+hy),(x+60,338+hy),(x+94,400+hy),(x+84,490+hy),(x+40,545+hy),(x,558+hy),(x-42,545+hy),(x-86,488+hy)],(255,222,200),(238,184,168))
     shape(L,[(x-105,430+hy),(x-92,330+hy),(x,300+hy),(x+94,330+hy),(x+106,430+hy),(x+72,392+hy),(x+30,398+hy),(x-6,376+hy),(x-40,398+hy),(x-76,392+hy)],(60,50,78),(28,22,40))
     blush=layer(); bd=ImageDraw.Draw(blush)
@@ -94,13 +94,13 @@ def girl_side(t, x=370):
           (52, 44, 70), (24, 20, 36))
     # lengan jauh (berayun ke depan/kiri saat kaki dekat melangkah)
     sh_far = (x+28, 605+bob)
-    el_far = (x+28-55*ph, 695+bob)
-    ha_far = (x+28-105*ph, 775+bob)
+    el_far = (x+38-48*ph, 712+bob)
+    ha_far = (x+18-100*ph, 772+bob)
     seg(sh_far, el_far, 62, 52, (222, 158, 48), (176, 100, 28))
     seg(el_far, ha_far, 52, 44, (222, 158, 48), (176, 100, 28))
     shape(L, ell(ha_far[0], ha_far[1]+8, 27, 23), (70, 94, 170), (40, 52, 112))
     # kaki jauh: melangkah ke belakang (kanan), ujung kaki menyentuh tanah
-    kn_far = (x+5+78*ph, 950+bob)
+    kn_far = (x-12+70*ph, 958+bob)
     an_far = (x+5+138*ph, 1032)
     seg(hip, kn_far, 58, 46, (240, 198, 176), (214, 160, 148))
     seg(kn_far, an_far, 46, 36, (252, 214, 190), (226, 172, 160))
@@ -111,7 +111,7 @@ def girl_side(t, x=370):
     shape(L, [(fx-8, fy-6), (fx+22, fy-14), (fx+30, fy+16), (fx-34, fy+34), (fx-52, fy+22)],
           (72, 58, 84), (32, 25, 44))
     # kaki dekat: melangkah ke depan (kiri), tumit menyentuh tanah
-    kn_near = (x-5-82*ph, 945+bob)
+    kn_near = (x-24-72*ph, 952+bob)
     an_near = (x-5-140*ph, 1042)
     seg((x-5, 845+bob), kn_near, 62, 48, (252, 214, 190), (226, 172, 160))
     seg(kn_near, an_near, 48, 38, (252, 214, 190), (226, 172, 160))
@@ -138,8 +138,8 @@ def girl_side(t, x=370):
     d.line(k([(x-40, 578+bob), (x-46, 786+bob)]), fill=(235, 240, 245, 255), width=4*S)
     # lengan dekat berayun ke belakang (kanan), berlawanan kaki dekat
     sh_near = (x-18, 600+bob)
-    el_near = (x-18+58*ph, 692+bob)
-    ha_near = (x-18+108*ph, 772+bob)
+    el_near = (x-6+50*ph, 710+bob)
+    ha_near = (x-28+104*ph, 770+bob)
     seg(sh_near, el_near, 66, 54, (248, 190, 72), (196, 118, 34))
     seg(el_near, ha_near, 54, 46, (248, 190, 72), (196, 118, 34))
     shape(L, ell(ha_near[0], ha_near[1]+8, 29, 24), (86, 110, 190), (48, 62, 130))
@@ -220,39 +220,44 @@ def girl_var(t, expr='sedih', pose='diam'):
     d=ImageDraw.Draw(L)
     for y in (650,700,750): d.arc([(x-95)*S,(y-20)*S,(x+95)*S,(y+14)*S],20,160,fill=(150,86,26,255),width=3*S)
     d.line(k([(x,575),(x,783)]),fill=(235,240,245,255),width=4*S)
-    def lengan(s,pts):
-        shape(L,pts,(248,190,72),(196,118,34))
+    def seg2(p1,p2,w1,w2,c1=(248,190,72),c2=(196,118,34)):
+        dx,dy=p2[0]-p1[0],p2[1]-p1[1]; ln=max(1.0,math.hypot(dx,dy)); ux,uy=-dy/ln,dx/ln
+        shape(L,[(p1[0]+ux*w1/2,p1[1]+uy*w1/2),(p2[0]+ux*w2/2,p2[1]+uy*w2/2),
+                 (p2[0]-ux*w2/2,p2[1]-uy*w2/2),(p1[0]-ux*w1/2,p1[1]-uy*w1/2)],c1,c2,3,False)
+        shape(L,ell(p2[0],p2[1],w2/2,w2/2),(248,190,72),(196,118,34),0)
     def sarung_tangan(cx,cy,rx=30,ry=24):
         shape(L,ell(cx,cy,rx,ry),(86,110,190),(48,62,130))
+    def lengan_bersiku(s,siku,pergelangan):
+        bahu=(x+s*74,612+br)
+        seg2(bahu,siku,60,50); seg2(siku,pergelangan,50,42)
+        sarung_tangan(pergelangan[0],pergelangan[1],29,25)
     if pose=='lambai':
-        lengan(-1,[(x-66,590),(x-112,635),(x-112,718),(x-30,712),(x-14,674),(x-70,668),(x-56,630)])
-        sarung_tangan(x-14,707)
-        # lengan kanan terangkat melambai
+        lengan_bersiku(-1,(x-122,700),(x-104,786))
         wv=math.sin(t*6)*14
-        lengan(1,[(x+62,596),(x+128,520),(x+168+wv,420),(x+126+wv,392),(x+84,478),(x+52,540)])
-        sarung_tangan(x+150+wv,402,30,34)
+        lengan_bersiku(1,(x+152,522),(x+168+wv,408))
     elif pose=='baca':
         for s in (-1,1):
-            lengan(s,[(x+s*66,590),(x+s*116,648),(x+s*96,742),(x+s*36,736),(x+s*52,664),(x+s*56,630)])
-            sarung_tangan(x+s*66,742,28,22)
+            lengan_bersiku(s,(x+s*126,706),(x+s*104,818))
     elif pose=='payung':
-        lengan(-1,[(x-66,590),(x-112,635),(x-112,718),(x-30,712),(x-14,674),(x-70,668),(x-56,630)])
-        sarung_tangan(x-14,707)
-        lengan(1,[(x+62,596),(x+122,560),(x+138,468),(x+96,448),(x+66,520),(x+52,560)])
-        sarung_tangan(x+118,458,28,30)
+        lengan_bersiku(-1,(x-122,700),(x-104,786))
+        lengan_bersiku(1,(x+130,652),(x+118,502))
     elif pose=='bola':
         for s in (-1,1):
-            lengan(s,[(x+s*66,590),(x+s*118,656),(x+s*92,762),(x+s*34,750),(x+s*50,668),(x+s*56,630)])
-            sarung_tangan(x+s*62,758,28,22)
+            lengan_bersiku(s,(x+s*128,694),(x+s*60,792))
     elif pose=='duduk':
         for s in (-1,1):
-            lengan(s,[(x+s*66,590),(x+s*114,652),(x+s*82,742),(x+s*30,730),(x+s*50,662),(x+s*56,630)])
-            sarung_tangan(x+s*56,738,27,21)
-    else:
+            lengan_bersiku(s,(x+s*124,698),(x+s*72,802))
+    elif expr=='terkejut':
         for s in (-1,1):
-            lengan(s,[(x+s*66,590),(x+s*112,635),(x+s*112,718),(x+s*30,712),(x+s*14,674),(x+s*70,668),(x+s*56,630)])
-            sarung_tangan(x+s*14,694-s*13)
-    hy=br
+            lengan_bersiku(s,(x+s*144,668),(x+s*92,528))
+    elif expr=='mengantuk':
+        lengan_bersiku(-1,(x-122,706),(x-104,790))
+        lengan_bersiku(1,(x+130,684),(x+30,540))
+    else:
+        # berdiri menunggu: lengan turun alami di sisi rok, siku sedikit menekuk
+        for s in (-1,1):
+            lengan_bersiku(s,(x+s*122,702),(x+s*106,788))
+    hy=br+(18 if expr=='mengantuk' else 0)
     shape(L,[(x-92,390+hy),(x-60,338+hy),(x+60,338+hy),(x+94,400+hy),(x+84,490+hy),(x+40,545+hy),(x,558+hy),(x-42,545+hy),(x-86,488+hy)],(255,222,200),(238,184,168))
     shape(L,[(x-105,430+hy),(x-92,330+hy),(x,300+hy),(x+94,330+hy),(x+106,430+hy),(x+72,392+hy),(x+30,398+hy),(x-6,376+hy),(x-40,398+hy),(x-76,392+hy)],(60,50,78),(28,22,40))
     blush=layer(); bd=ImageDraw.Draw(blush)
@@ -296,10 +301,98 @@ def girl_var(t, expr='sedih', pose='diam'):
     shape(L,[(x-108,392+hy),(x-92,318+hy),(x-40,282+hy),(x+40,282+hy),(x+92,318+hy),(x+108,392+hy),(x,366+hy)],(70,150,100),(34,92,70))
     shape(L,ell(x,276+hy,30,28),(245,240,225),(205,195,180))
     shape(L,[(x-74,540+br),(x,562+br),(x+74,540+br),(x+78,582+br),(x,606+br),(x-78,582+br)],(70,150,100),(34,92,70))
+    if expr=='terkejut' and pose=='diam':
+        for s in (-1,1): sarung_tangan(x+s*92,528,29,25)
+    if expr=='mengantuk' and pose=='diam':
+        sarung_tangan(x+30,558,29,25)
     if expr in ('sedih','mengantuk'):
         c=t%1.6
         if c<1:
             b=layer(); r=14+c*40
             ImageDraw.Draw(b).ellipse([(x+40+c*90-r)*S,(525-c*30-r*.7)*S,(x+40+c*90+r)*S,(525-c*30+r*.7)*S],fill=(255,255,255,int(150*(1-c))))
             L.alpha_composite(b.filter(ImageFilter.GaussianBlur(7*S)))
+    return L
+
+
+def girl_sit(t=1.2, x=300):
+    # Duduk menyamping menghadap KANAN di kursi, siap di depan meja.
+    # Paha mendatar, lutut menekuk, betis vertikal, sepatu menapak.
+    # Koordinat absolut kanvas 720x1280: pinggul sekitar (x, 905),
+    # lutut (x+155, 920), pergelangan (x+155, 1090), tangan kanan
+    # terulur ke meja di sekitar (x+244, 850). Kursi digambar terpisah
+    # oleh adegan di belakang karakter.
+    L = layer(); br = math.sin(t*3)*2
+    def seg(p1, p2, w1, w2, c1, c2, line=3):
+        dx, dy = p2[0]-p1[0], p2[1]-p1[1]
+        ln = max(1.0, math.hypot(dx, dy)); ux, uy = -dy/ln, dx/ln
+        shape(L, [(p1[0]+ux*w1/2, p1[1]+uy*w1/2), (p2[0]+ux*w2/2, p2[1]+uy*w2/2),
+                  (p2[0]-ux*w2/2, p2[1]-uy*w2/2), (p1[0]-ux*w1/2, p1[1]-uy*w1/2)], c1, c2, line, False)
+        shape(L, ell(p2[0], p2[1], w2/2, w2/2), c1, c2, 0)
+    # bayangan lantai di bawah kursi dan kaki
+    sd = layer(); ImageDraw.Draw(sd).ellipse([(x-150)*S, 1108*S, (x+300)*S, 1152*S], fill=(60, 40, 30, 110))
+    L.alpha_composite(sd.filter(ImageFilter.GaussianBlur(8*S)))
+    hip = (x, 900)
+    # kaki jauh (lebih gelap, sedikit di belakang)
+    seg((x-14, 906), (x+128, 928), 56, 44, (238, 196, 174), (212, 158, 146))
+    seg((x+128, 928), (x+128, 1088), 44, 34, (238, 196, 174), (212, 158, 146))
+    seg((x+128, 1028), (x+128, 1088), 40, 34, (238, 238, 248), (186, 190, 220), 2)
+    shape(L, [(x+112, 1082), (x+146, 1082), (x+196, 1108), (x+196, 1126), (x+114, 1126)],
+          (72, 58, 84), (32, 25, 44), 3, False)
+    # rambut belakang mengalir ke kiri bawah
+    shape(L, [(x-118, 560), (x-58, 492), (x+30, 492), (x+66, 580), (x+40, 720),
+              (x-30, 760), (x-96, 700), (x-122, 620)], (52, 44, 70), (24, 20, 36))
+    # lengan jauh di pangkuan
+    seg((x-6, 700+br), (x+52, 806), 54, 44, (222, 158, 48), (176, 100, 28))
+    seg((x+52, 806), (x+118, 862), 44, 38, (222, 158, 48), (176, 100, 28))
+    shape(L, ell(x+128, 866, 27, 22), (70, 94, 170), (40, 52, 112))
+    # kaki dekat: paha mendatar membulat, betis vertikal
+    seg(hip, (x+158, 918), 64, 48, (252, 214, 190), (226, 172, 160))
+    seg((x+158, 918), (x+158, 1092), 48, 36, (252, 214, 190), (226, 172, 160))
+    seg((x+158, 1030), (x+158, 1092), 44, 36, (250, 250, 255), (190, 195, 225), 2)
+    shape(L, [(x+140, 1086), (x+178, 1086), (x+232, 1112), (x+232, 1130), (x+142, 1130)],
+          (80, 66, 92), (36, 28, 48), 3, False)
+    # rok menutup pangkal paha, jatuh mengikuti paha
+    shape(L, [(x-72, 828), (x+52, 838), (x+118, 906), (x+96, 952), (x-28, 950), (x-84, 896)],
+          (64, 76, 126), (34, 38, 78), 3, False)
+    d = ImageDraw.Draw(L)
+    for i in range(4):
+        d.line(k([(x-48+i*34, 842+i*4), (x-40+i*36, 940)]), fill=(26, 28, 60, 255), width=4*S)
+    d.line(k([(x-70, 918), (x+104, 932)]), fill=(170, 60, 88, 255), width=6*S)
+    # jaket kuning tegak, sedikit condong ke meja (kanan)
+    shape(L, [(x-78, 700+br), (x-30, 664+br), (x+52, 678+br), (x+78, 760), (x+58, 862),
+              (x-64, 862), (x-88, 776)], (240, 178, 60), (190, 112, 32))
+    d = ImageDraw.Draw(L)
+    for yy in (742, 792, 836):
+        d.arc([(x-88)*S, (yy-22)*S, (x+76)*S, (yy+14)*S], 15, 165, fill=(150, 86, 26, 255), width=3*S)
+    d.line(k([(x+34, 684+br), (x+40, 858)]), fill=(235, 240, 245, 255), width=4*S)
+    # lengan dekat terulur memegang cangkir di meja
+    seg((x+34, 706+br), (x+118, 796), 58, 46, (248, 190, 72), (196, 118, 34))
+    seg((x+118, 796), (x+236, 846), 46, 38, (248, 190, 72), (196, 118, 34))
+    shape(L, ell(x+244, 850, 28, 23), (86, 110, 190), (48, 62, 130))
+    # kepala profil menghadap kanan
+    hy = br
+    shape(L, [(x-52, 548+hy), (x+30, 516+hy), (x+82, 560+hy), (x+96, 616+hy), (x+112, 640+hy),
+              (x+94, 654+hy), (x+98, 676+hy), (x+82, 706+hy), (x+34, 726+hy), (x-30, 712+hy),
+              (x-62, 640+hy)], (255, 222, 200), (238, 184, 168))
+    shape(L, [(x-66, 596+hy), (x-52, 508+hy), (x+26, 484+hy), (x+80, 524+hy), (x+84, 604+hy),
+              (x+44, 562+hy), (x+2, 570+hy), (x-38, 556+hy)], (60, 50, 78), (28, 22, 40))
+    blush = layer(); bd = ImageDraw.Draw(blush)
+    bd.ellipse([(x+34)*S, (642+hy)*S, (x+82)*S, (668+hy)*S], fill=(238, 90, 110, 130))
+    L.alpha_composite(blush.filter(ImageFilter.GaussianBlur(5*S)))
+    d = ImageDraw.Draw(L)
+    ex, ey = x+58, 616+hy
+    d.line(k([(ex-18, ey-38), (ex+20, ey-34)]), fill=O, width=5*S)
+    shape(L, ell(ex, ey, 17, 15), (255, 255, 255), (225, 228, 240), 2)
+    d = ImageDraw.Draw(L)
+    d.ellipse([(ex-3)*S, (ey-13)*S, (ex+13)*S, (ey+13)*S], fill=(92, 52, 46, 255))
+    d.ellipse([(ex+2)*S, (ey-9)*S, (ex+8)*S, (ey-3)*S], fill='white')
+    d.line(k([(ex-18, ey-10), (ex, ey-17), (ex+19, ey-9)]), fill=O, width=5*S)
+    d.arc([(x+62)*S, (668+hy)*S, (x+98)*S, (700+hy)*S], 20, 150, fill=(140, 58, 70, 255), width=4*S)
+    # topi hijau + pom-pom
+    shape(L, [(x-74, 562+hy), (x-58, 486+hy), (x+8, 452+hy), (x+68, 464+hy), (x+94, 522+hy),
+              (x+90, 574+hy), (x+8, 542+hy), (x-48, 548+hy)], (70, 150, 100), (34, 92, 70))
+    shape(L, ell(x+14, 446+hy, 30, 28), (245, 240, 225), (205, 195, 180))
+    # syal hijau melingkar leher
+    shape(L, [(x-56, 706+br), (x+16, 726+br), (x+72, 706+br), (x+76, 748+br),
+              (x+4, 770+br), (x-58, 748+br)], (70, 150, 100), (34, 92, 70))
     return L
