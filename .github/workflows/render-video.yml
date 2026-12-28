@@ -8,6 +8,7 @@ on:
       - "karakter.py"
       - "frame_adegan.py"
       - "video_tiga_adegan.py"
+      - "video_jalan_kiri.py"
       - ".github/workflows/render-video.yml"
 
 jobs:
@@ -36,6 +37,9 @@ jobs:
       - name: Jalankan script video tiga adegan
         run: python video_tiga_adegan.py
 
+      - name: Jalankan script video jalan kiri
+        run: python video_jalan_kiri.py
+
       - name: Unggah MP4 adegan salju sebagai artifact
         uses: actions/upload-artifact@v4
         with:
@@ -47,3 +51,9 @@ jobs:
         with:
           name: video-tiga-adegan
           path: video-tiga-adegan.mp4
+
+      - name: Unggah MP4 video jalan kiri sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-jalan-kiri
+          path: video-jalan-kiri.mp4
