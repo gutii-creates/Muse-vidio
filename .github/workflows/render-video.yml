@@ -11,6 +11,7 @@ on:
       - "video_jalan_kiri.py"
       - "tes_sudut_kamera.py"
       - "video_kupang.py"
+      - "video_kupang_v2.py"
       - "vo-kupang.mp3"
       - ".github/workflows/render-video.yml"
 
@@ -45,6 +46,15 @@ jobs:
 
       - name: Jalankan script video Kupang (VO Yandra)
         run: python video_kupang.py --vo vo-kupang.mp3 --out video-kupang.mp4
+
+      - name: Jalankan script video Kupang v2 (fondasi kode Yandra)
+        run: python video_kupang_v2.py --vo vo-kupang.mp3 --out video-kupang-v2.mp4
+
+      - name: Unggah MP4 video Kupang v2 sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-kupang-v2
+          path: video-kupang-v2.mp4
 
       - name: Unggah MP4 video Kupang sebagai artifact
         uses: actions/upload-artifact@v4
