@@ -1,16 +1,9 @@
-name: Render video adegan salju
+name: Render video gaya strip
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "adegan_salju.py"
-      - "karakter.py"
-      - "frame_adegan.py"
-      - "video_tiga_adegan.py"
-      - "video_jalan_kiri.py"
-      - "tes_sudut_kamera.py"
-      - "video_kupang.py"
       - "video_kupang_v2.py"
       - "vo-kupang.mp3"
       - ".github/workflows/render-video.yml"
@@ -35,47 +28,11 @@ jobs:
       - name: Pasang pillow dan numpy
         run: pip install pillow numpy
 
-      - name: Jalankan script adegan salju
-        run: python adegan_salju.py
-
-      - name: Jalankan script video tiga adegan
-        run: python video_tiga_adegan.py
-
-      - name: Jalankan script video jalan kiri
-        run: python video_jalan_kiri.py
-
-      - name: Jalankan script video Kupang (VO Yandra)
-        run: python video_kupang.py --vo vo-kupang.mp3 --out video-kupang.mp4
-
-      - name: Jalankan script video Kupang v2 (fondasi kode Yandra)
+      - name: Jalankan script video Kupang v2 gaya strip
         run: python video_kupang_v2.py --vo vo-kupang.mp3 --out video-kupang-v2.mp4
 
-      - name: Unggah MP4 video Kupang v2 sebagai artifact
+      - name: Unggah MP4 sebagai artifact
         uses: actions/upload-artifact@v4
         with:
           name: video-kupang-v2
           path: video-kupang-v2.mp4
-
-      - name: Unggah MP4 video Kupang sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-kupang
-          path: video-kupang.mp4
-
-      - name: Unggah MP4 adegan salju sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: contoh-adegan-salju
-          path: contoh-adegan-salju.mp4
-
-      - name: Unggah MP4 video tiga adegan sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-tiga-adegan
-          path: video-tiga-adegan.mp4
-
-      - name: Unggah MP4 video jalan kiri sebagai artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: video-jalan-kiri
-          path: video-jalan-kiri.mp4
