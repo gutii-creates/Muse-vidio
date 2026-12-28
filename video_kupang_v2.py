@@ -87,6 +87,8 @@ def window(L,x,y,w,h,warm=True,curtain=(196,84,96)):
     shape(L,[(x,y),(x+w*0.30,y),(x+w*0.20,y+h*0.55),(x+w*0.28,y+h),(x,y+h)],curtain,tuple(int(v*0.7) for v in curtain),2,False)
     shape(L,[(x+w,y),(x+w*0.70,y),(x+w*0.80,y+h*0.55),(x+w*0.72,y+h),(x+w,y+h)],curtain,tuple(int(v*0.7) for v in curtain),2,False)
     line(L,[(x+w/2,y),(x+w/2,y+h)],(120,96,80),3); line(L,[(x,y+h*0.45),(x+w,y+h*0.45)],(120,96,80),3)
+    capsule(L,(x-14,y-14),(x+w+14,y-14),(110,88,70),7)
+    shape(L,ell(x-16,y-14,9,9),(150,116,84),(112,84,58),2); shape(L,ell(x+w+16,y-14,9,9),(150,116,84),(112,84,58),2)
     rect(L,x-10,y+h+6,w+20,10,(240,236,226),(200,194,180),2)
 def brick(L,quad,c1,c2,rows=8,cols=6):
     shape(L,quad,c1,c2,3,False)
@@ -133,7 +135,7 @@ def road(L,y,off=0):
     rect(L,-10,y,740,16,(150,152,168),(110,112,130),0)
     for i in range(-1,7):
         x=((i*150-off)%900)-90
-        shape(L,[(x,H-70),(x+84,H-70),(x+104,H-38),(x-16,H-38)],(245,220,140),(220,190,100),0,False)
+        shape(L,[(x,H-46),(x+72,H-46),(x+84,H-24),(x-10,H-24)],(245,220,140),(220,190,100),0,False)
 def clockface(L,x,y,r,hour,minute,label=None):
     shape(L,ell(x,y,r,r),(252,248,236),(226,218,198),4)
     for i in range(12):
@@ -270,7 +272,7 @@ def person(L,cx,feet,h,t,style='siswa',expr='neutral',pose='stand',bob=True):
         d=ImageDraw.Draw(L)
         for sg in (-1,1): d.ellipse([(X(sg*40)-30*s)*S,(hy+98*s)*S,(X(sg*40)+30*s)*S,(hy+148*s)*S],outline=O,width=max(2,int(4*s*S)))
         line(L,[(X(-10),hy+120*s),(X(10),hy+120*s)],O[:3],4*s)
-def person_side(L,cx,feet,h,t,dir=1,style='siswa',walk=0.0,expr='sleepy',sit=False,hold=False):
+def person_side(L,cx,feet,h,t,dir=1,style='siswa',walk=0.0,expr='sleepy',sit=False,hold=False,foot_raise=0):
     """Profil menghadap dir (+1 kanan, -1 kiri); walk=kecepatan fase langkah."""
     st=STYLES[style]; s=h/800.0; kind=st['kind']
     ph=t*walk; bob=abs(math.sin(ph))*10*s if walk else math.sin(t*3)*3*s
@@ -280,7 +282,7 @@ def person_side(L,cx,feet,h,t,dir=1,style='siswa',walk=0.0,expr='sleepy',sit=Fal
     skin=st['skin'][0]
     def leg(sg):
         if sit:
-            knee=(cx+dir*120*s,feet-285*s); foot=(cx+dir*118*s,feet-6*s)
+            knee=(cx+dir*120*s,feet-285*s); foot=(cx+dir*112*s,feet-6*s-foot_raise)
             capsule(L,hip,knee,st['bot'][0],52*s); capsule(L,knee,foot,skin,36*s)
         else:
             sw=math.sin(ph)* (95*s if walk else 8*s)*sg
@@ -325,6 +327,7 @@ def person_side(L,cx,feet,h,t,dir=1,style='siswa',walk=0.0,expr='sleepy',sit=Fal
         shape(L,[(head[0]-dir*74*s,head[1]-26*s),(head[0]-dir*60*s,head[1]-96*s),(head[0]+dir*30*s,head[1]-104*s),(head[0]+dir*76*s,head[1]-52*s),(head[0]+dir*30*s,head[1]-44*s),(head[0]-dir*30*s,head[1]-58*s)],st['hair'][0],st['hair'][1])
     if kind=='ibu':
         shape(L,[(head[0]-dir*80*s,head[1]-40*s),(head[0]-dir*56*s,head[1]-104*s),(head[0]+dir*44*s,head[1]-100*s),(head[0]+dir*80*s,head[1]-40*s),(head[0]+dir*44*s,head[1]-58*s),(head[0]-dir*44*s,head[1]-58*s)],st['hair'][0],st['hair'][1])
+    shape(L,ell(head[0]-dir*18*s,head[1]+28*s,17*s,22*s),st['skin'][0],st['skin'][1],2*s)  # telinga
     ex,ey=head[0]+dir*40*s,head[1]+2*s
     line(L,[(ex-dir*20*s,ey-34*s),(ex+dir*16*s,ey-26*s)],O[:3],5*s)
     if expr=='sleepy' or (t%2.6)<0.13:
@@ -345,11 +348,18 @@ def bg_school(dawn=0.0):
     building(L,-70,470,300,300,(222,196,164),(188,158,124),roof=(150,66,60),side=50,win=2)
     ground(L,760,(88,96,86),(54,62,54))
     # gerbang + pagar depan (lapis depan)
-    for x in range(-10,730,46): rect(L,x,900,12,150,(52,56,72),(34,38,52),2)
-    rect(L,-10,930,740,14,(66,70,88),(44,48,62),2); rect(L,-10,1010,740,14,(66,70,88),(44,48,62),2)
-    rect(L,150,820,26,260,(150,120,96),(112,88,68),3); rect(L,548,820,26,260,(150,120,96),(112,88,68),3)
-    shape(L,ell(163,806,24,24),(240,200,120),(200,156,80),3); shape(L,ell(561,806,24,24),(240,200,120),(200,156,80),3)
+    for x in range(-10,730,46): rect(L,x,930,10,92,(52,56,72),(34,38,52),2)
+    rect(L,-10,952,740,11,(66,70,88),(44,48,62),2); rect(L,-10,1002,740,11,(66,70,88),(44,48,62),2)
+    rect(L,150,872,24,168,(150,120,96),(112,88,68),3); rect(L,548,872,24,168,(150,120,96),(112,88,68),3)
+    shape(L,ell(162,858,21,21),(240,200,120),(200,156,80),3); shape(L,ell(560,858,21,21),(240,200,120),(200,156,80),3)
     tree(L,664,790,0.9); lamp(L,66,820,300)
+    shape(L,[(300,760),(430,760),(520,1080),(210,1080)],(176,164,148),(142,130,116),2,False)
+    for i in range(4): line(L,[(268+i*8,830+i*66),(462-i*8,830+i*66)],(140,128,112),3)
+    rect(L,58,640,122,150,(120,92,70),(92,68,50),3); rect(L,70,654,98,104,(246,242,230),(222,216,200),2)
+    txt(L,119,686,'PENGUMUMAN',14,(90,70,90)); txt(L,119,716,'05.00',24,(170,50,60))
+    for bx in (560,620,680):
+        shape(L,ell(bx,782,42,28),(52,104,70),(34,76,50),3)
+        for fx,fy in [(-18,-8),(8,-16),(22,2)]: shape(L,ell(bx+fx,782+fy,7,7),(244,150,170),(214,104,132),1)
     return L
 def bg_room():
     L=sky((96,84,110),(70,60,88))
@@ -367,6 +377,13 @@ def bg_room():
     rect(L,-20,820,380,90,(120,88,70),(92,66,52),3)
     shape(L,[(0,790),(340,790),(380,850),(0,860)],(110,150,200),(76,112,160),3,False)
     shape(L,[(24,752),(190,752),(210,800),(10,806)],(252,248,238),(224,216,200),3)
+    shape(L,[(720,0),(720,1280),(640,1280),(640,120)],(104,92,116),(82,72,94),0,False)
+    shape(L,[(150,1120),(560,1120),(640,1230),(80,1230)],(170,96,110),(136,70,86),3,False)
+    shape(L,[(205,1148),(510,1148),(560,1206),(160,1206)],(196,126,138),(160,96,110),2,False)
+    rect(L,560,430,118,330,(128,96,74),(100,72,54),3); line(L,[(619,430),(619,760)],(92,66,48),4)
+    shape(L,ell(606,600,7,7),(220,190,130),(180,150,96),2); shape(L,ell(632,600,7,7),(220,190,130),(180,150,96),2)
+    for sx in (300,356):
+        shape(L,ell(sx,1096,34,13),(240,180,110),(206,140,78),2)
     return L
 def bg_kitchen():
     L=sky((120,104,104),(88,74,80))
@@ -378,6 +395,17 @@ def bg_kitchen():
     # meja makan perspektif
     shape(L,[(90,880),(630,880),(690,1010),(30,1010)],(168,122,84),(128,90,60),3,False)
     rect(L,90,1010,26,180,(120,86,58),(92,64,42),2); rect(L,604,1010,26,180,(120,86,58),(92,64,42),2)
+    rect(L,560,330,132,430,(196,206,214),(158,170,182),3); line(L,[(560,470),(692,470)],(130,142,156),4)
+    capsule(L,(578,400),(578,448),(110,122,136),7)
+    rect(L,150,560,190,150,(150,120,96),(118,92,70),3)
+    for i in range(2):
+        shape(L,ell(202+i*84,592,30,13),(52,50,60),(34,32,42),3)
+    shape(L,[(180,560),(198,512),(244,512),(262,560)],(178,186,196),(138,148,160),3,False)
+    capsule(L,(244,522),(272,500),(110,118,130),8)
+    for i in range(3):
+        capsule(L,(452+i*40,300),(452+i*40,352),(110,96,84),6)
+        shape(L,ell(452+i*40,368,13,18),(190,196,206),(148,156,168),2)
+    rect(L,120,980,18,150,(120,86,58),(92,64,42),2); rect(L,120,920,110,18,(150,112,78),(118,86,56),2)
     return L
 def bg_street(dawn=0.0,sign=True):
     L=sky((36,42,90),(170,104,104) if dawn<0.5 else (252,196,138)); stars(L,150)
@@ -390,6 +418,15 @@ def bg_street(dawn=0.0,sign=True):
     ground(L,760,(84,92,82),(52,60,52))
     road(L,900)
     tree(L,120,790,0.85); lamp(L,640,850,320)
+    rect(L,-10,842,740,58,(158,154,150),(124,120,118),0)
+    for i in range(9): line(L,[(i*90,842),(i*90-18,900)],(122,118,116),3)
+    rect(L,18,606,150,164,(150,128,110),(118,98,84),3)
+    for i in range(6): line(L,[(18,634+i*23),(168,634+i*23)],(104,88,74),4)
+    rect(L,32,570,122,36,(250,246,232),(222,214,192),2); txt(L,93,589,'WARUNG',22,(90,70,80))
+    shape(L,ell(150,884,58,12),(120,140,190),(84,104,156),2)
+    for px in (430,478):
+        shape(L,[(px,846),(px+34,846),(px+28,884),(px+6,884)],(178,104,76),(140,78,54),2,False)
+        shape(L,ell(px+17,832,26,20),(52,116,78),(36,88,58),2)
     if sign:
         rect(L,540,620,14,300,(110,116,140),(70,74,96),2)
         rect(L,452,540,190,84,(250,206,90),(226,166,60),3); txt(L,547,582,'ANGKOT',40,(70,52,40))
@@ -413,6 +450,15 @@ def bg_class():
     # poster kanan
     shape(L,[(600,300),(680,270),(680,470),(600,520)],(246,240,224),(220,210,190),3,False)
     txt(L,640,380,'DISIPLIN',24,(90,70,90))
+    capsule(L,(360,60),(360,118),(110,104,96),8)
+    for a in (0.2,2.3,4.4):
+        shape(L,ell(360+math.cos(a)*62,132+math.sin(a)*16,58,15),(196,200,208),(156,162,174),2)
+    shape(L,ell(360,132,20,16),(140,144,156),(104,108,120),2)
+    for lx in (150,570):
+        rect(L,lx-62,86,124,18,(250,248,236),(222,218,204),2)
+    shape(L,[(588,560),(676,522),(676,700),(588,748)],(150,120,92),(118,92,68),3,False)
+    for i,c in enumerate([(190,80,80),(80,140,180),(90,170,110)]):
+        shape(L,[(600,660-i*44),(664,634-i*44),(664,662-i*44),(600,690-i*44)],c,tuple(int(v*0.7) for v in c),2,False)
     return L
 def desk(L,x,y,s=1.0):
     shape(L,[(x-95*s,y),(x+95*s,y),(x+112*s,y+42*s),(x-112*s,y+42*s)],(186,142,96),(146,108,70),3,False)
@@ -424,7 +470,12 @@ def bg_office():
     building(L,150,300,420,470,(226,224,232),(192,190,204),roof=(90,96,120),side=70,win=3,sign='OMBUDSMAN')
     for x in (230,330,430):
         rect(L,x,560,44,210,(240,238,230),(206,202,192),3)  # pilar
-    ground(L,770,(96,104,92),(62,70,60)); road(L,980)
+    rect(L,322,590,76,180,(120,170,200),(84,128,164),3); line(L,[(360,590),(360,770)],(70,104,136),4)
+    for i in range(3): rect(L,286-i*26,770+i*24,148+i*52,24,(196,192,188),(160,156,152),2)
+    rect(L,484,470,78,54,(70,90,130),(50,68,104),2); txt(L,523,498,'LAYANAN',16,(255,255,255))
+    for bx in (170,520,580):
+        shape(L,ell(bx,782,46,28),(52,104,70),(34,76,50),3)
+    ground(L,842,(96,104,92),(62,70,60)); road(L,980)
     tree(L,80,800,0.9); tree(L,660,800,0.9); lamp(L,120,880,300)
     return L
 def bg_sunrise():
@@ -433,10 +484,20 @@ def bg_sunrise():
     glow=layer(); ImageDraw.Draw(glow).ellipse([(360-260)*S,(760-260)*S,(360+260)*S,(760+260)*S],fill=(255,214,140,110))
     L.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30*S)))
     shape(L,ell(360,760,120,120),(255,226,150),(252,180,90),3)
+    shape(L,[(-10,810),(150,705),(330,795),(520,695),(730,810),(730,900),(-10,900)],(120,116,140),(92,88,112),0,False)
     building(L,-80,560,280,240,(170,140,150),(130,104,116),side=44,win=2,warm=False)
     building(L,520,540,290,260,(182,150,156),(140,112,122),side=44,win=2,warm=False)
     ground(L,800,(104,116,88),(68,80,58)); road(L,980)
     tree(L,110,830,0.9); tree(L,640,830,0.9)
+    for cx,cy in [(150,210),(520,160),(610,300)]:
+        for dx,dy,r in [(-52,8,38),(0,-12,50),(54,8,40)]:
+            shape(L,ell(cx+dx,cy+dy,r,r*0.55),(252,226,214),(238,196,188),0)
+    for bx,by in [(240,300),(310,260),(450,320)]:
+        line(L,smooth([(bx-22,by),(bx-6,by-12),(bx,by),(bx+8,by-12),(bx+24,by)]),(70,64,90),4)
+    for px in (70,660):
+        capsule(L,(px,880),(px+14,660),(110,88,70),15)
+        for a in (-2.6,-1.9,-1.2,-0.5,0.2):
+            line(L,smooth([(px+14,660),(px+14+math.cos(a)*86,660+math.sin(a)*54-24),(px+14+math.cos(a)*140,660+math.sin(a)*84+26)]),(58,122,84),9)
     return L
 BGCACHE={}
 def bg(name):
@@ -456,41 +517,64 @@ def motor(L,cx,gy,t):
         for i in range(3):
             a=t*9+i*math.pi/3
             line(L,[(wx-math.cos(a)*26,gy-52-math.sin(a)*26),(wx+math.cos(a)*26,gy-52+math.sin(a)*26)],(90,92,104),5)
-    shape(L,[(cx-170,gy-120),(cx-60,gy-150),(cx+60,gy-140),(cx+150,gy-96),(cx+120,gy-60),(cx-40,gy-66),(cx-150,gy-78)],(196,70,80),(148,46,58),3,False)
-    shape(L,[(cx-120,gy-150),(cx+40,gy-158),(cx+52,gy-132),(cx-108,gy-126)],(60,54,64),(38,34,44),3,False)  # jok
-    capsule(L,(cx+128,gy-128),(cx+168,gy-196),(70,72,84),13)  # stang
-    capsule(L,(cx+168,gy-196),(cx+196,gy-188),(70,72,84),10)
+    shape(L,[(cx-178,gy-104),(cx-120,gy-146),(cx+24,gy-146),(cx+96,gy-128),(cx+158,gy-92),(cx+132,gy-58),(cx-30,gy-58),(cx-150,gy-70)],(196,70,80),(148,46,58),3,False)
+    shape(L,[(cx-196,gy-92),(cx-150,gy-126),(cx-96,gy-128),(cx-108,gy-82)],(168,54,66),(126,38,50),3,False)  # spatbor belakang
+    shape(L,[(cx+96,gy-126),(cx+168,gy-104),(cx+188,gy-76),(cx+116,gy-84)],(168,54,66),(126,38,50),3,False)  # spatbor depan
+    rect(L,cx-52,gy-82,150,20,(52,50,60),(34,32,42),3)  # pijakan kaki
+    shape(L,[(cx-132,gy-152),(cx+44,gy-160),(cx+58,gy-134),(cx-118,gy-128)],(60,54,64),(38,34,44),3,False)  # jok
+    capsule(L,(cx+132,gy-120),(cx+166,gy-198),(70,72,84),13)  # stang
+    capsule(L,(cx+166,gy-198),(cx+198,gy-190),(70,72,84),10)
+    capsule(L,(cx+166,gy-198),(cx+150,gy-238),(70,72,84),7)  # tangkai spion
+    shape(L,ell(cx+146,gy-246,20,14),(205,220,235),(150,170,195),3)
     blur_paste(L,(cx+170,gy-230,cx+460,gy-30),
       lambda d,x0,y0: d.polygon([(q[0]*S-x0,q[1]*S-y0) for q in [(cx+196,gy-196),(cx+430,gy-150),(cx+430,gy-60),(cx+196,gy-168)]],fill=(255,226,150,90)),14)
     shape(L,ell(cx+188,gy-182,24,18),(255,236,170),(240,196,100),3)
-    rect(L,cx-196,gy-168,52,64,(90,140,190),(62,104,150),3)  # boks belakang
+    rect(L,cx-204,gy-176,56,68,(90,140,190),(62,104,150),3)  # boks belakang
+    line(L,[(cx-204,gy-142),(cx-148,gy-142)],(44,82,126),4)
+def angkot(L,cx,gy,s=1.0):
+    # menghadap kanan, roda sejajar tanah, jendela teratur
+    shadow(L,cx,gy+8*s,205*s,110)
+    shape(L,[(cx-205*s,gy-210*s),(cx+118*s,gy-210*s),(cx+188*s,gy-150*s),(cx+198*s,gy-62*s),(cx-205*s,gy-62*s)],(86,164,196),(54,122,156),3,False)
+    rect(L,cx-205*s,gy-92*s,403*s,30*s,(250,206,90),(226,166,60),2)
+    for i in range(3):
+        rect(L,cx+(-178+i*92)*s,gy-192*s,72*s,66*s,(214,238,248),(150,196,220),3)
+    shape(L,[(cx+112*s,gy-196*s),(cx+172*s,gy-148*s),(cx+112*s,gy-148*s)],(214,238,248),(150,196,220),3,False)  # kaca depan
+    rect(L,cx-30*s,gy-140*s,64*s,78*s,(74,146,178),(50,110,142),3)  # pintu geser
+    line(L,[(cx+2*s,gy-140*s),(cx+2*s,gy-62*s)],(40,88,116),3)
+    txt(L,cx-92*s,gy-112*s,'ANGKOT',int(24*s),(255,255,255),stroke=3)
+    shape(L,ell(cx+184*s,gy-104*s,17*s,13*s),(255,236,170),(240,196,100),3)  # lampu depan
+    for wx in (cx-132*s,cx+128*s):
+        shape(L,ell(wx,gy-40*s,42*s,42*s),(44,42,52),(26,25,34),4)
+        shape(L,ell(wx,gy-40*s,21*s,21*s),(170,172,182),(124,126,138),3)
+        shape(L,ell(wx,gy-40*s,7*s,7*s),(80,82,94),(52,54,66),2)
 
 # ---------- adegan: bergerak ke / menghadap ke / menatap ----------
 def scene(i,t,lt,dur):
     p=lt/dur
     if i==0:   # wide gerbang; jalan ke kanan menghadap kanan menuju gerbang
         L=bg('school'); road(L,1080,off=t*130)
-        person_side(L,215,1120,430,t,dir=1,walk=7,expr='sleepy')
-        person_side(L,120,1060,360,t+0.4,dir=1,style='siswa2',walk=7,expr='sleepy')
-        clockface(L,235,180,50,5,0,'05.00')
+        person_side(L,285,1125,430,t,dir=1,walk=7,expr='sleepy')
+        person_side(L,170,1075,360,t+0.4,dir=1,style='siswa2',walk=7,expr='sleepy')
+        clockface(L,255,175,48,5,0,'05.00')
     elif i==1: # close-up kamar; weker 04.00 bergetar, bangun menguap
         L=bg('room')
         person(L,255,1150,760,t,expr='yawn',pose='yawn')
         sh=math.sin(t*40)*4
-        rect(L,470+sh,760,170,26,(120,88,64),(92,66,48),3)
-        clockface(L,555+sh,665,78,4,0,'04.00')
+        rect(L,452,782,206,24,(120,88,64),(92,66,48),3)
+        rect(L,478,806,18,120,(104,76,54),(80,58,40),2); rect(L,614,806,18,120,(104,76,54),(80,58,40),2)
+        clockface(L,555+sh,672,80,4,0,'04.00')
         for a in (-0.7,-0.35,0,0.35,0.7):
             line(L,[(555+math.sin(a)*105,665-math.cos(a)*105),(555+math.sin(a)*128,665-math.cos(a)*128)],(255,214,120),6)
     elif i==2: # close-up dapur; mata berat, piring kosong
         L=bg('kitchen')
         person(L,470,1120,700,t,expr='sleepy',pose='hold')
-        shape(L,ell(360,945,105,30),(252,250,244),(216,212,200),3)
-        shape(L,ell(360,938,72,20),(232,228,218),(204,200,190),2)
+        shape(L,ell(355,952,105,30),(252,250,244),(216,212,200),3)
+        shape(L,ell(355,945,72,20),(232,228,218),(204,200,190),2)
         capsule(L,(415,905),(372,850),(170,172,182),9)  # sendok kosong terangkat
         shape(L,ell(366,840,20,26),(205,208,218),(160,164,178),3)
     elif i==3: # medium jalan; keluar ke kanan menuju papan ANGKOT, menatap kanan
-        L=bg('street'); road(L,900,off=t*120)
-        person_side(L,255,1130,520,t,dir=1,walk=7,expr='sleepy')
+        L=bg('street'); road(L,900,off=t*120); angkot(L,462,1092,1.12)
+        person_side(L,180,1145,520,t,dir=1,walk=7,expr='sleepy')
     elif i==4: # menunggu; diam menghadap kanan arah angkot datang, gelisah kecil
         L=bg('street')
         sway=math.sin(t*1.6)*7
@@ -504,19 +588,19 @@ def scene(i,t,lt,dur):
     elif i==5: # motor ke kanan; ibu menyetir, siswa duduk menyamping memegang ibu
         L=bg('street'); road(L,900,off=t*340)
         motor(L,350,1110,t)
-        person_side(L,315,1125,430,t,dir=1,style='ibu',sit=True,hold=True,expr='sad')
-        person_side(L,200,1115,380,t,dir=1,style='siswa',sit=True,hold=True,expr='sleepy')
+        person_side(L,320,1118,430,t,dir=1,style='ibu',sit=True,hold=True,expr='sad',foot_raise=58)
+        person_side(L,205,1112,380,t,dir=1,style='siswa',sit=True,hold=True,expr='sleepy',foot_raise=52)
     elif i==6: # kelas medium; guru menatap siswa, siswa menatap papan
         L=bg('class')
-        person(L,540,815,380,t,style='guru',expr='neutral',pose='point')
-        for (x,y,h,st) in [(215,1010,360,'siswa2'),(500,1010,360,'siswa3')]:
-            person_side(L,x,y,h,t,dir=1,style=st,sit=True,expr='sleepy'); desk(L,x+95,y-118,0.95)
-        person_side(L,330,1160,440,t,dir=1,sit=True,expr='sleepy'); desk(L,445,1015,1.15)
+        person(L,548,828,400,t,style='guru',expr='neutral',pose='point')
+        for (x,y,h,st) in [(205,1005,350,'siswa2'),(455,1005,350,'siswa3')]:
+            person_side(L,x,y,h,t,dir=1,style=st,sit=True,expr='sleepy'); desk(L,x+108,y-112,0.9)
+        person_side(L,315,1165,440,t,dir=1,sit=True,expr='sleepy'); desk(L,438,1022,1.12)
     elif i==7: # close-up ngantuk di meja; gelembung bantal
         L=bg('class')
         person(L,300,1180,780,t,expr='sleepy',pose='stand')
         desk(L,360,1030,1.7)
-        bx,by=545,330+math.sin(t*2)*8
+        bx,by=540,585+math.sin(t*2)*8
         shape(L,ell(bx,by,105,78),(250,248,252),(222,218,238),3)
         shape(L,[(bx-70,by+58),(bx-96,by+118),(bx-30,by+72)],(250,248,252),(222,218,238),3,False)
         shape(L,[(bx-58,by-8),(bx+58,by-8),(bx+72,by+34),(bx-72,by+34)],(252,248,238),(224,216,200),3)
@@ -525,39 +609,41 @@ def scene(i,t,lt,dur):
     elif i==8: # bertanya di gerbang; close-up terkejut, tanda tanya
         L=bg('school')
         person(L,300,1160,800,t,expr='surprise',pose='cheeks')
-        txt(L,565,390+math.sin(t*3)*10,'?',120,(255,224,130),stroke=10)
+        txt(L,575,560+math.sin(t*3)*10,'?',110,(255,224,130),stroke=10)
     elif i==9: # wide bendera; barisan siswa disiplin menghadap bendera (kanan)
         L=bg('school'); flag(L,520,900,t,1.15)
-        rect(L,60,300,420,74,(250,246,232),(222,214,192),3)
-        txt(L,270,338,'DISIPLIN • UNGGULAN',32,(70,52,60))
+        rect(L,48,392,400,70,(250,246,232),(222,214,192),3)
+        txt(L,248,428,'DISIPLIN • UNGGULAN',30,(70,52,60))
         for j,st in enumerate(['siswa','siswa2','siswa3','siswa']):
-            person_side(L,140+j*105,1120,400,t+j*0.3,dir=1,style=st,walk=0,expr='sleepy')
+            person_side(L,125+j*112,1125,400,t+j*0.3,dir=1,style=st,walk=0,expr='sleepy')
     elif i==10: # protes di Ombudsman; orang tua memegang papan menghadap gedung
         L=bg('office')
-        person(L,205,1140,560,t,style='ibu',expr='sad',pose='sign')
-        rect(L,80,520,250,96,(252,250,244),(224,220,208),3); txt(L,205,568,'TERLALU PAGI!',30,(170,50,60))
-        person(L,520,1140,580,t,style='bapak',expr='sad',pose='sign')
-        rect(L,395,505,250,96,(252,250,244),(224,220,208),3); txt(L,520,553,'KAJI ULANG!',34,(170,50,60))
+        person(L,205,1145,560,t,style='ibu',expr='sad',pose='sign')
+        capsule(L,(118,742),(118,668),(120,96,70),9); capsule(L,(292,742),(292,668),(120,96,70),9)
+        rect(L,72,572,266,96,(252,250,244),(224,220,208),3); txt(L,205,620,'TERLALU PAGI!',31,(170,50,60))
+        person(L,520,1145,580,t,style='bapak',expr='sad',pose='sign')
+        capsule(L,(428,736),(428,662),(120,96,70),9); capsule(L,(612,736),(612,662),(120,96,70),9)
+        rect(L,392,566,256,96,(252,250,244),(224,220,208),3); txt(L,520,614,'KAJI ULANG!',34,(170,50,60))
     elif i==11: # jam besar bergeser 05.00 -> 05.30
         L=bg('school')
         mins=0 if p<0.45 else (30 if p>0.6 else int((p-0.45)/0.15*30))
-        clockface(L,360,520,185,5,mins,'05.00' if mins<15 else '05.30')
+        clockface(L,405,500,158,5,mins,'05.00' if mins<15 else '05.30')
         person(L,215,1160,560,t,expr='surprise' if 0.4<p<0.7 else 'happy',pose='point')
         person_side(L,520,1140,430,t,dir=-1,style='siswa2',walk=0,expr='happy')
     elif i==12: # gubernur mengumumkan; matahari mulai naik, spanduk dihentikan
         L=bg('sunrise')
-        rect(L,110,300,500,84,(252,250,244),(224,220,208),3)
-        txt(L,360,343,'ATURAN DIHENTIKAN',42,(60,120,80))
+        rect(L,120,300,480,82,(252,250,244),(224,220,208),3)
+        txt(L,360,342,'ATURAN DIHENTIKAN',40,(60,120,80))
         person(L,300,1150,640,t,style='gubernur',expr='happy',pose='wave')
         person_side(L,540,1130,440,t,dir=-1,expr='happy',walk=0)
     else:      # penutup menyapa penonton; dua pilihan
         L=bg('sunrise')
         person(L,250,1150,700,t,expr='happy',pose='wave')
         person_side(L,520,1130,460,t,dir=-1,style='siswa2',expr='sleepy',walk=0)
-        rect(L,60,300,270,80,(250,246,232),(222,214,192),3); txt(L,195,341,'LEBIH PINTAR?',30,(70,52,60))
-        rect(L,390,300,270,80,(250,246,232),(222,214,192),3); txt(L,525,341,'LEBIH NGANTUK?',30,(70,52,60))
+        rect(L,52,300,262,78,(250,246,232),(222,214,192),3); txt(L,183,340,'LEBIH PINTAR?',27,(70,52,60))
+        rect(L,406,300,262,78,(250,246,232),(222,214,192),3); txt(L,537,340,'LEBIH NGANTUK?',27,(70,52,60))
     return L
-GRAIN=Image.fromarray(np.random.normal(128,9,(H,W)).clip(0,255).astype(np.uint8)).convert('RGB')
+GRAIN=Image.fromarray(np.random.normal(128,3,(H,W)).clip(0,255).astype(np.uint8)).convert('RGB')
 def frame(t):
     idx=max(i for i,a in enumerate(ADEGAN) if t>=a[0])
     start,kalimat,kata=ADEGAN[idx]
@@ -565,7 +651,7 @@ def frame(t):
     im=scene(idx,t,t-start,end-start)
     im=im.convert('RGB').resize((W,H),Image.LANCZOS)
     # zoom pelan satu arah per adegan (teknik kode Yandra)
-    z=1+0.05*((t-start)/(end-start)); cw,ch=int(W/z),int(H/z)
+    z=1+0.025*((t-start)/(end-start)); cw,ch=int(W/z),int(H/z)
     im=im.crop(((W-cw)//2,(H-ch)//2,(W+cw)//2,(H+ch)//2)).resize((W,H),Image.LANCZOS)
     im=ImageChops.overlay(im,GRAIN)
     words=kalimat.split()
@@ -592,7 +678,7 @@ def main():
     N=int(DURASI*F)
     cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24',
          '-s',f'{W}x{H}','-r',str(F),'-i','-','-i',a.vo,
-         '-c:v','libx264','-pix_fmt','yuv420p','-crf','20','-c:a','aac','-shortest',a.out]
+         '-c:v','libx264','-pix_fmt','yuv420p','-crf','22','-preset','medium','-tune','animation','-c:a','aac','-shortest',a.out]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     for i in range(N):
         p.stdin.write(frame(i/F).tobytes())
