@@ -46,3 +46,29 @@ latar.alpha_composite(layer)
 
 Saat narasi datang, petakan tiap kalimat ke satu kegiatan/pose di atas,
 pilih ekspresi dan arah hadapnya, lalu tempel di latar adegan yang sesuai.
+
+## Video dari narasi (`video_pose.py` + `cerita.json`)
+
+`pose.py` di repo ini sekarang versi Claude yang dikirim Yandra
+(18 pose, 30 kegiatan, ekspresi dan arah hadap terpisah, parameter
+waktu untuk kedip/menggigil/langkah/uap napas). Desain karakternya
+tidak diubah.
+
+`video_pose.py` mengimpor `pose.py`. Untuk tiap kalimat VO di
+`cerita.json` ia memilih pose/kegiatan yang sesuai isinya (pilihan
+eksplisit `pose`/`kegiatan`/`latar` di JSON mengalahkan tebakan kata
+kunci), merender 12 fps ukuran 720x1280 dengan latar adegan dan
+subtitle satu kata yang muncul bergantian, lalu menggabungkannya
+jadi `video.mp4` pakai ffmpeg. Kalau `cerita.json` belum ada, contoh
+bawaan ditulis dan dipakai.
+
+```bash
+python video_pose.py            # hasil: video.mp4 + frame_pose/adegan-N.png
+```
+
+Format `cerita.json`: `{"judul": ..., "fps": 12, "adegan": [{"vo":
+"kalimat", "durasi_detik": 3.0, "kegiatan": "naik_bus", "latar":
+"halte"}]}`. Latar tersedia: kamar, kamar_malam, rumah_dalam,
+rumah_luar, jalan_kota, halte, kelas, halaman, kafe.
+Workflow GitHub Actions menjalankan `video_pose.py` dan mengunggah
+`video.mp4` sebagai artifact `video-pose`.
