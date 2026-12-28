@@ -5,7 +5,7 @@
 import math, random, os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 import numpy as np
-from karakter import W, H, S, O, layer, k, smooth, grad, shape, rect, ell, girl_var
+from karakter import W, H, S, O, layer, k, smooth, grad, shape, rect, ell, girl_var, girl_sit
 
 random.seed(11)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -223,12 +223,15 @@ def prop_buku(L, dx):
     for i in range(4):
         d.line(k([(x-96, 722+i*28), (x-18, 706+i*28)]), fill=(120, 110, 120, 255), width=4*S)
         d.line(k([(x+18, 706+i*28), (x+96, 722+i*28)]), fill=(120, 110, 120, 255), width=4*S)
+    for sgn in (-1, 1):
+        shape(L, ell(x+sgn*104, 818, 29, 25), (86, 110, 190), (48, 62, 130))
 
 def prop_payung(L, dx):
     x = 330 + dx
     d = ImageDraw.Draw(L)
-    d.line(k([(x+118, 470), (x+104, 252)]), fill=O, width=8*S)
-    d.arc([(x+84)*S, 448*S, (x+126)*S, 500*S], 0, 180, fill=O, width=8*S)
+    d.line(k([(x+118, 522), (x+104, 252)]), fill=O, width=8*S)
+    d.arc([(x+84)*S, 500*S, (x+126)*S, 552*S], 0, 180, fill=O, width=8*S)
+    shape(L, ell(x+118, 502, 29, 25), (86, 110, 190), (48, 62, 130))
     # kubah payung merah di atas kepala
     pts = [(x-238, 300)]
     for a in np.linspace(math.pi, 0, 25):
@@ -271,6 +274,8 @@ def prop_bola(L, dx):
     d = ImageDraw.Draw(L)
     for fx, fy in [(x-26, 736), (x+14, 724), (x+30, 758), (x-8, 776)]:
         d.ellipse([(fx-6)*S, (fy-6)*S, (fx+6)*S, (fy+6)*S], fill=(255, 255, 255, 255))
+    for sgn in (-1, 1):
+        shape(L, ell(x+sgn*60, 792, 29, 25), (86, 110, 190), (48, 62, 130))
 
 # ---------- komposisi + kamera ----------
 def selesai(bg, expr, pose, label, dx=0, crop=None, salju=False, prop=None, t=1.2):
@@ -303,6 +308,39 @@ def selesai(bg, expr, pose, label, dx=0, crop=None, salju=False, prop=None, t=1.
     d.text((360, 1227), label, font=font, fill='white', anchor='mm')
     return im
 
+
+def selesai_duduk():
+    im = bg_kafe()
+    # kursi di belakang karakter: sandaran, dudukan, kaki kursi
+    shape(im, [(150, 690), (216, 682), (222, 920), (158, 928)], (138, 94, 64), (100, 66, 46), 3, False)
+    shape(im, [(150, 916), (452, 906), (458, 944), (158, 954)], (156, 108, 74), (110, 74, 50), 3, False)
+    d = ImageDraw.Draw(im)
+    d.line(k([(186, 950), (178, 1136)]), fill=(102, 68, 46, 255), width=12*S)
+    d.line(k([(428, 942), (436, 1128)]), fill=(102, 68, 46, 255), width=12*S)
+    im.alpha_composite(girl_sit(1.2, 292))
+    # meja di kanan, tidak menutupi kaki: kaki meja jauh di kanan
+    shape(im, [(478, 836), (712, 822), (720, 868), (492, 884)], (172, 118, 80), (122, 80, 54), 3, False)
+    d = ImageDraw.Draw(im)
+    d.line(k([(676, 866), (684, 1132)]), fill=(102, 68, 46, 255), width=12*S)
+    # cangkir di meja, dipegang tangan kanan karakter (tangan di 536,850)
+    rect(im, 500, 786, 62, 52, (196, 84, 92), (140, 52, 66), 3)
+    shape(im, ell(531, 788, 31, 10), (150, 96, 60), (110, 66, 40), 2)
+    d.arc([556*S, 798*S, 600*S, 836*S], -75, 75, fill=O, width=7*S)
+    shape(im, ell(536, 850, 28, 23), (86, 110, 190), (48, 62, 130))
+    for sx in (516, 540):
+        d.line(k(smooth([(sx, 766), (sx-8, 734), (sx+6, 704)])), fill=(255, 255, 255, 215), width=6*S)
+    # piring roti di meja
+    shape(im, ell(636, 840, 52, 15), (255, 255, 255), (215, 220, 235), 2)
+    shape(im, ell(636, 830, 38, 20), (234, 182, 112), (194, 134, 74), 2)
+    im = im.convert('RGB').resize((W, H), Image.LANCZOS)
+    d = ImageDraw.Draw(im, 'RGBA')
+    font = ImageFont.truetype(FONT, 34)
+    label = '6. Minum hangat - kafe'
+    tw = d.textlength(label, font=font)
+    d.rounded_rectangle([(360-tw/2-22, 1196), (360+tw/2+22, 1256)], 26, fill=(30, 24, 38, 190))
+    d.text((360, 1227), label, font=font, fill='white', anchor='mm')
+    return im
+
 # kamera: close-up wajah (crop 430), medium (crop 580), wide (penuh),
 # low angle main salju (crop bawah, karakter besar dari bawah)
 ADEGAN = [
@@ -316,8 +354,7 @@ ADEGAN = [
         '4. Membaca - perpustakaan', dx=40, crop=(104, 150, 580), prop=prop_buku)),
     ('tes-5-payung-jalan.png',      lambda: selesai(bg_jalan(), 'netral', 'payung',
         '5. Berpayung - jalan salju', dx=-150, salju=True, prop=prop_payung)),
-    ('tes-6-minum-kafe.png',        lambda: selesai(bg_kafe(), 'senang', 'duduk',
-        '6. Minum hangat - kafe', dx=-60, crop=(24, 190, 580), prop=prop_meja_cangkir)),
+    ('tes-6-minum-kafe.png',        selesai_duduk),
     ('tes-7-bola-salju.png',        lambda: selesai(bg_halaman(), 'senang', 'bola',
         '7. Bermain bola salju', dx=90, crop=(140, 240, 560), salju=True, prop=prop_bola)),
     ('tes-8-sedih-halte.png',       lambda: selesai(bg_halte(), 'sedih', 'diam',
